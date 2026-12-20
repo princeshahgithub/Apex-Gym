@@ -1,0 +1,20 @@
+module.exports = [
+  { name: "Whey Isolate 1kg",           price: 3499, category: "Protein",     img: "https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Mass Gainer 3kg",            price: 4299, category: "Protein",     img: "https://images.pexels.com/photos/4164761/pexels-photo-4164761.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Plant Protein 1kg",          price: 2999, category: "Protein",     img: "https://images.pexels.com/photos/3735641/pexels-photo-3735641.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Creatine Monohydrate 300g",  price: 899,  category: "Pre-Workout", img: "https://images.pexels.com/photos/6551133/pexels-photo-6551133.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Apex Pre-Workout",           price: 1499, category: "Pre-Workout", img: "https://images.pexels.com/photos/6456175/pexels-photo-6456175.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Caffeine Caps 60",           price: 499,  category: "Pre-Workout", img: "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Performance Tee",            price: 799,  category: "Apparel",     img: "https://images.pexels.com/photos/2294361/pexels-photo-2294361.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Training Shorts",            price: 899,  category: "Apparel",     img: "https://images.pexels.com/photos/4164766/pexels-photo-4164766.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Hoodie — Apex Black",        price: 1599, category: "Apparel",     img: "https://images.pexels.com/photos/6311392/pexels-photo-6311392.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Shaker Bottle 700ml",        price: 349,  category: "Accessories", img: "https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Lifting Straps",             price: 449,  category: "Accessories", img: "https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Gym Towel",                  price: 299,  category: "Accessories", img: "https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Electrolyte Drink",          price: 120,  category: "Drinks",      img: "https://images.pexels.com/photos/1346347/pexels-photo-1346347.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Protein Smoothie",           price: 220,  category: "Drinks",      img: "https://images.pexels.com/photos/1092730/pexels-photo-1092730.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "BCAA Recovery 250g",         price: 1299, category: "Recovery",    img: "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Foam Roller",                price: 699,  category: "Recovery",    img: "https://images.pexels.com/photos/3822621/pexels-photo-3822621.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Resistance Bands Set",       price: 799,  category: "Equipment",   img: "https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg?auto=compress&cs=tinysrgb&w=800" },
+  { name: "Jump Rope Pro",              price: 399,  category: "Equipment",   img: "https://images.pexels.com/photos/4720772/pexels-photo-4720772.jpeg?auto=compress&cs=tinysrgb&w=800" }
+];
