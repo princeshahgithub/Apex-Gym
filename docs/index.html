@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Apex Gym static demo with sample data: shop, class bookings, cart checkout and reviews." />
+<link rel="icon" href="icons/logo.svg" />
+<title>Apex Gym — Train. Recover. Repeat.</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
+html{background:#0b0d11}
+body{
+  color:#e8edf5;
+  min-height:100vh;
+  background-color:#0f1218;
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(200,255,77,.12), transparent 42%),
+    radial-gradient(circle at 92% 18%, rgba(255,77,77,.10), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(0,0,0,.45), transparent 55%),
+    linear-gradient(160deg,#141821 0%,#0f1218 45%,#0b0d11 100%);
+  background-attachment:fixed;
+}
+.icon{display:inline-block;vertical-align:middle;object-fit:contain;filter:brightness(1.15)}
+
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:8px 40px;background:linear-gradient(135deg,#11141c,#07080c 70%);color:#fff;position:sticky;top:0;z-index:10;flex-wrap:wrap;box-shadow:0 2px 14px rgba(0,0,0,.45);border-bottom:1px solid #2a3140}
+.logo{display:flex;align-items:center;gap:12px;font-size:1.6rem;font-weight:bold;cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
+.logo .icon{border-radius:50%;box-shadow:0 2px 8px rgba(200,255,77,.25);filter:none}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-links button{background:transparent;color:#fff;border:none;margin:0 6px;font-weight:500;cursor:pointer;font-size:1rem;padding:6px 10px;border-radius:6px}
+.nav-links button.active{color:#c8ff4d}
+.badge{background:#ff4d4d;padding:2px 8px;border-radius:12px;font-size:.8rem;margin-left:4px}
+
+.page{padding:40px 8% 90px;min-height:80vh}
+.page-title{font-size:2rem;margin-bottom:6px}
+.subtitle{color:#8b93a0;margin-bottom:25px}
+.section-sub{color:#8b93a0;margin-bottom:16px}
+.hero{display:flex;gap:40px;align-items:center;flex-wrap:wrap;padding:40px 0}
+.hero-content{flex:1;min-width:280px}
+.hero-tagline{color:#c8ff4d;font-weight:600;margin-bottom:10px;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}
+.hero-content h1{font-size:3rem;margin-bottom:15px}
+.hero-content p{font-size:1.1rem;margin-bottom:20px;color:#c5ccd6}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.hero-visual{flex:1;min-width:280px;position:relative}
+.hero-visual img{width:100%;border-radius:20px;border:1px solid #2a3140}
+.hero-badge{position:absolute;bottom:15px;left:15px;background:#11141c;color:#e8edf5;padding:8px 14px;border-radius:8px;font-size:.9rem;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1px solid #2a3140}
+.btn{background:#c8ff4d;color:#11141c;border:none;padding:12px 24px;border-radius:8px;cursor:pointer;font-size:1rem;font-weight:700}
+.btn.secondary{background:transparent;color:#e8edf5;border:2px solid #e8edf5}
+.btn:disabled{opacity:.6;cursor:default}
+.err{color:#ff8a80;margin-top:10px;font-weight:600}
+.ok-msg{color:#9be7a4;margin-top:10px;font-weight:600}
+
+.featured{margin-top:50px}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:20px}
+.feature-card{background:rgba(28,32,40,.88);backdrop-filter:blur(6px);padding:25px;border-radius:14px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,.25);border:1px solid #2a3140}
+.feature-card h3{margin:10px 0 6px}
+.feature-card p{color:#9aa3b2;font-size:.92rem}
+
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.filter-btn{padding:8px 18px;border:2px solid #c8ff4d;background:transparent;color:#e8edf5;border-radius:20px;cursor:pointer;font-weight:500}
+.filter-btn.active{background:#c8ff4d;color:#11141c}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}
+.menu-card{background:rgba(28,32,40,.92);backdrop-filter:blur(6px);border-radius:14px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.25);border:1px solid #2a3140;padding-bottom:12px}
+.menu-card img{width:100%;height:180px;object-fit:cover}
+.menu-card h3{padding:10px 12px 4px;font-size:1.05rem}
+.price{padding:0 12px;color:#c8ff4d;font-weight:bold;font-size:1.1rem}
+.add-btn{margin:10px 12px 0;padding:8px 14px;background:#c8ff4d;color:#11141c;border:none;border-radius:8px;cursor:pointer;width:calc(100% - 24px);font-weight:700}
+
+.cart-item{display:flex;gap:15px;background:#1c2028;padding:15px;border-radius:12px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,.2);border:1px solid #2a3140}
+.cart-item img{width:100px;height:100px;object-fit:cover;border-radius:10px}
+.cart-info{flex:1}
+.qty-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.qty-row button{background:#c8ff4d;color:#11141c;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-weight:700}
+.qty-row .remove{background:#c0392b;color:#fff}
+.cart-total{text-align:right;font-size:1.3rem;font-weight:bold;margin:15px 0}
+.cart-bar{position:fixed;left:0;right:0;bottom:0;background:#11141c;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;z-index:40;cursor:pointer;box-shadow:0 -6px 20px rgba(0,0,0,.35);animation:slideUpBar .25s ease-out;border-top:1px solid #2a3140}
+.cbar-left{display:flex;flex-direction:column;line-height:1.3}
+.cbar-count{font-size:.8rem;color:#c8ff4d}
+.cbar-total{font-weight:bold;font-size:1.05rem}
+.cbar-btn{background:#c8ff4d;color:#11141c;border:none;padding:10px 20px;border-radius:8px;font-weight:700;cursor:pointer}
+@keyframes slideUpBar{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#11141c;color:#fff;padding:10px 18px;border-radius:24px;font-size:.9rem;z-index:60;box-shadow:0 4px 15px rgba(0,0,0,.35);border:1px solid #2a3140}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.drawer-sheet{background:#161a22;color:#e8edf5;width:100%;max-width:560px;max-height:88vh;border-radius:20px 20px 0 0;overflow-y:auto;box-shadow:0 -10px 30px rgba(0,0,0,.45);animation:slideUpSheet .28s cubic-bezier(.25,.8,.35,1);border:1px solid #2a3140}
+@keyframes slideUpSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.drawer-handle{width:44px;height:5px;background:#3a4252;border-radius:3px;margin:10px auto}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:0 20px 10px}
+.drawer-head h3{font-size:1.2rem}
+.drawer-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:#8b93a0;line-height:1}
+.drawer-body{padding:0 20px 20px}
+.drawer-empty{text-align:center;padding:30px 10px;color:#8b93a0}
+.drawer-footer{position:sticky;bottom:0;background:#161a22;padding:14px 20px;border-top:1px solid #2a3140;display:flex;gap:12px}
+.drawer-footer .btn{flex:1}
+.step-dots{display:flex;gap:6px;justify-content:center;padding:6px 0 14px}
+.step-dots span{width:7px;height:7px;border-radius:50%;background:#3a4252}
+.step-dots span.on{background:#c8ff4d}
+
+.service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:25px}
+.service-card{background:#1c2028;padding:30px;border-radius:14px;text-align:center;cursor:pointer;border:2px solid transparent;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.service-card.sel{border-color:#c8ff4d}
+.service-card h3{margin:10px 0 6px}
+.details-box{background:#1c2028;padding:25px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.2);border:1px solid #2a3140}
+.details-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:12px}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input,.field select,.review-textarea{width:100%;padding:10px 12px;border:1.5px solid #3a4252;border-radius:8px;font-size:1rem;background:#11141c;color:#e8edf5}
+
+.payment-box{max-width:500px;margin:auto;background:#1c2028;padding:30px;border-radius:14px}
+.amt{font-size:1.8rem;font-weight:bold;color:#c8ff4d;margin-bottom:10px}
+.service-info{margin-bottom:20px;color:#9aa3b2}
+.pay-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0 22px}
+.pay-method-card{background:#11141c;border:2px solid #2a3140;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer;transition:.15s ease}
+.pay-method-card:hover{border-color:#5a6a40}
+.pay-method-card.sel{border-color:#c8ff4d;background:#1a2410}
+.pm-name{font-weight:700;font-size:.92rem;margin-top:6px}
+.pm-sub{font-size:.7rem;color:#8b93a0;margin-top:2px}
+.qr-box{background:#11141c;border:1.5px solid #2a3140;border-radius:14px;padding:24px;text-align:center;margin-bottom:14px}
+.qr-box img{width:190px;height:190px;border-radius:10px;border:1px solid #2a3140;margin:12px auto;display:block;background:#fff}
+.upi-id-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-weight:600}
+.copy-btn{background:#c8ff4d;color:#11141c;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;font-weight:700}
+.copy-btn.done{background:#2e7d32;color:#fff}
+.cash-box{background:#11141c;border:1.5px solid #2a3140;border-radius:14px;padding:26px;text-align:center;margin-bottom:10px}
+.cash-box p{margin-top:10px;color:#9aa3b2}
+
+.thanks{max-width:500px;margin:60px auto;background:#1c2028;padding:40px;border-radius:16px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.thanks h1{margin:10px 0}
+.order-tag{font-weight:800;color:#c8ff4d;word-break:break-all}
+
+.bill-box{background:#fff;color:#1a1a1a;border:1.5px solid #eee;border-radius:14px;padding:20px;text-align:left;margin:18px 0 6px;font-family:'Courier New',Courier,monospace}
+.bill-shop{text-align:center;font-weight:800;font-size:1rem;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dashed #ccc}
+.bill-shopinfo{text-align:center;line-height:1.6;margin-bottom:10px}
+.bill-hr{border:none;border-top:1px dashed #ccc;margin:10px 0}
+.bill-ordertype{text-align:center;font-weight:700;padding:6px 0}
+.bill-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;font-size:.92rem}
+.bill-times{font-size:.9rem;line-height:1.8;margin-bottom:8px}
+.bill-items{margin:8px 0;border-top:1px dashed #ccc;border-bottom:1px dashed #ccc;padding:8px 0}
+.bill-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:.92rem}
+.bill-row .item-name{flex:1}
+.bill-sum-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:.92rem}
+.bill-total-row{display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-top:10px;padding-top:10px;border-top:1.5px solid #111}
+.bill-pay-row{display:flex;justify-content:space-between;font-size:.92rem;margin-top:12px}
+.bill-meta{font-size:.85rem;color:#555;margin-top:14px;word-break:break-all}
+.bill-footer{text-align:center;margin-top:14px;padding-top:10px;border-top:1px dashed #ccc;font-size:.85rem;color:#555}
+
+@media print{
+  body{background:#fff !important;color:#000}
+  #root>*:not(.drawer-overlay){display:none !important}
+  .drawer-overlay{position:static;background:none;display:block}
+  .drawer-sheet{max-width:none;max-height:none;overflow:visible;box-shadow:none;background:#fff;animation:none;color:#000}
+  .drawer-handle,.drawer-head,.drawer-footer,.step-dots,.thanks{display:none !important}
+  .bill-box{border:none;margin:0}
+  @page{margin:10mm}
+}
+
+.star-row{display:flex;gap:8px;justify-content:center;margin:18px 0 10px;font-size:2.2rem}
+.star{cursor:pointer;color:#3a4252;transition:color .1s}
+.star.on{color:#c8ff4d}
+.star-row.small{font-size:1.2rem;gap:3px;margin:0 0 4px;justify-content:flex-start}
+.star-row.small .star{cursor:default}
+.review-textarea{min-height:90px;font-family:inherit;resize:vertical}
+.rating-summary{display:flex;align-items:center;gap:18px;background:#1c2028;border-radius:14px;padding:20px 26px;box-shadow:0 4px 15px rgba(0,0,0,.2);margin:18px 0 26px;width:fit-content;border:1px solid #2a3140}
+.rating-big{font-size:2.8rem;font-weight:800;color:#c8ff4d;line-height:1}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.review-card{background:#1c2028;border-radius:14px;padding:20px;box-shadow:0 4px 15px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:8px;border:1px solid #2a3140}
+.review-text{color:#c5ccd6;line-height:1.6;flex:1}
+.review-by{font-size:.82rem;color:#8b93a0;font-weight:600}
+
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:20px 0 40px}
+.res-card{background:#1c2028;padding:24px 20px;border-radius:14px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.2);border:2px solid transparent;transition:.15s ease}
+.res-card:hover{border-color:#c8ff4d;transform:translateY(-2px)}
+.res-card h4{margin:8px 0 4px}
+.r-cap{color:#8b93a0;font-size:.85rem}
+.res-modal-body{padding:0 20px 20px}
+.res-modal-img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:14px}
+.res-detail-list{list-style:none;margin:10px 0 16px}
+.res-detail-list li{padding:4px 0;color:#c5ccd6}
+.res-detail-list li:before{content:"• ";color:#c8ff4d;font-weight:bold}
+.my-res-list{margin-top:10px;margin-bottom:40px}
+.my-res-item{background:#1c2028;border-radius:12px;padding:14px 18px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid #2a3140}
+.res-status{background:#1e3a24;color:#9be7a4;padding:4px 12px;border-radius:20px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.cancel-btn{background:transparent;color:#ff8a80;border:1.5px solid #ff8a80;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.78rem}
+.mobile-lookup{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.mobile-lookup input{padding:10px 12px;border:1.5px solid #3a4252;border-radius:8px;font-size:1rem;min-width:220px;background:#11141c;color:#e8edf5}
+
+.offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:16px 0 40px}
+.offer-card{background:linear-gradient(135deg,#1a2410,#1c2028);border:1.5px solid #3d4f20;border-radius:14px;padding:22px;position:relative;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.offer-badge{position:absolute;top:14px;right:14px;background:#c8ff4d;color:#11141c;font-size:.66rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.3px}
+.offer-card h4{margin:8px 0 6px}
+.offer-card p{color:#c5ccd6;font-size:.92rem}
+.offer-banner{background:#1a2410;border:1.5px dashed #c8ff4d;border-radius:12px;padding:14px 16px;margin:14px 0;font-weight:600;color:#d6ff8a}
+.offer-tag{background:#243018;color:#c8ff4d;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;margin-top:8px;display:inline-block;white-space:nowrap}
+
+.about-heading{margin:40px 0 16px;font-size:1.35rem;position:relative;padding-bottom:8px}
+.about-heading:after{content:"";position:absolute;left:0;bottom:0;width:46px;height:3px;background:#c8ff4d;border-radius:2px}
+.about-split{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;align-items:center;margin-top:10px}
+.about-story{background:rgba(28,32,40,.92);backdrop-filter:blur(6px);padding:30px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.25);border:1px solid #2a3140}
+.about-story h3{font-size:1.35rem;margin-bottom:12px}
+.about-story p{color:#c5ccd6;line-height:1.9;margin-bottom:12px}
+.about-visual{position:relative}
+.about-visual img{width:100%;height:100%;max-height:400px;object-fit:cover;border-radius:20px;display:block}
+.fact-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:14px;margin-top:22px;padding-top:20px;border-top:1px solid #2a3140}
+.fact{text-align:center}
+.fact-value{font-size:1.5rem;font-weight:800;color:#c8ff4d;line-height:1.2}
+.fact-label{font-size:.76rem;color:#8b93a0;font-weight:600;margin-top:2px}
+.about-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px;align-items:start}
+.hours-table{width:100%;border-collapse:collapse;background:#1c2028;border-radius:14px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.hours-table td{padding:12px 22px;border-bottom:1px solid #2a3140}
+.hours-table tr:last-child td{border-bottom:none}
+.hours-table td:last-child{text-align:right;font-weight:700;color:#c8ff4d}
+.contact-box{background:#1c2028;padding:30px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.2);line-height:2;border:1px solid #2a3140}
+.contact-box a{color:#c8ff4d;text-decoration:none}
+.contact-box a:hover{text-decoration:underline}
+@media (max-width:760px){
+  .about-split{grid-template-columns:1fr}
+  .about-visual img{max-height:260px}
+  .navbar{padding:8px 16px}
+}
+
+.admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;background:#1c2028;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.2);border:1px solid #2a3140}
+.admin-table{width:100%;border-collapse:collapse;min-width:520px}
+.admin-table th{text-align:left;padding:12px 16px;background:#11141c;color:#c8ff4d;font-size:.85rem;white-space:nowrap}
+.admin-table td{padding:12px 16px;border-bottom:1px solid #2a3140;font-size:.92rem;vertical-align:top}
+.admin-table tr:last-child td{border-bottom:none}
+.mini-btn{background:#c8ff4d;color:#11141c;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.78rem;margin-right:6px;font-weight:700}
+.mini-btn.danger{background:#c0392b;color:#fff}
+
+.demo-note{background:#1a2410;border-bottom:1px dashed #c8ff4d;color:#d6ff8a;padding:10px 8%;font-size:.9rem;font-weight:600}
+.demo-note span{color:#9aa3b2;font-weight:500}
+.admin-note{background:#1a2410;border:1.5px dashed #c8ff4d;border-radius:12px;padding:14px 16px;margin:16px 0;color:#d6ff8a;font-weight:600}
+.menu-card .cat{padding:2px 12px 0;color:#8b93a0;font-size:.82rem}
+button{font-family:inherit}
+.res-card{text-align:left;color:#e8edf5;width:100%}
+.service-card,.pay-method-card{color:#e8edf5;font-family:inherit}
+@media (max-width:760px){.page{padding:28px 5% 90px}.hero-content h1{font-size:2.2rem}.navbar{padding:8px 12px}.logo{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+<div class="logo" data-action="go" data-page="home"><img class="icon" src="icons/logo.svg" alt="" width="56" height="56" /> Apex Gym</div>
+<div class="nav-links" id="navLinks"></div>
+</nav>
+<div class="demo-note">Static demo with sample data. <span>Express server, MongoDB and payment processing do not run on GitHub Pages. Orders, bookings and reviews stay in this browser session only and are not saved or sent anywhere.</span></div>
+<main id="app"></main>
+<div id="overlayRoot"></div>
+<div id="cartBarRoot"></div>
+<div id="toastRoot"></div>
+<script>
+(function(){
+"use strict";
+var CATEGORIES = ["Protein","Pre-Workout","Apparel","Accessories","Drinks","Recovery","Equipment"];
+var gymInfo = {address:"Apex Gym, Vesu Main Road, Surat",phone:"+91 7567671036",email:"hello@apexgym.in",timing:"5:00 AM – 11:00 PM, All Days",ambience:"A performance gym with a full strength floor, HIIT studio, spin bikes, recovery lounge and a supplement shop at the front desk."};
+var hoursData = [["Monday - Friday","5:00 AM - 11:00 PM"],["Saturday","6:00 AM - 10:00 PM"],["Sunday","7:00 AM - 9:00 PM"]];
+var gymFeatures = [
+{icon:"parking",title:"Free Parking",desc:"Covered two-wheeler and car parking for members."},
+{icon:"music",title:"Coach-Led Classes",desc:"HIIT, spin, yoga and strength classes on the weekly timetable."},
+{icon:"outdoor",title:"Open-Air Deck",desc:"Functional training deck for sleds, ropes and battle sessions."},
+{icon:"sofa",title:"Locker Rooms",desc:"Clean lockers, showers and towel service every day."},
+{icon:"party",title:"PT Packages",desc:"1:1 coaching, form checks and custom programs on request."}];
+var offersData = [
+{icon:"group",title:"Buddy Membership",desc:"Join with a friend and both of you get 15% off a 3-month plan.",tag:"2 Members"},
+{icon:"celebration",title:"Group Class Pack",desc:"Book 8+ class seats in one go and unlock a free recovery shake.",tag:"8+ Seats"},
+{icon:"cafe",title:"Studio Buyout",desc:"Reserve the HIIT studio for a private session with complimentary setup.",tag:"Full Studio"}];
+var reservationOptions = [
+{id:"strength",name:"Strength Floor",icon:"window",capacity:"1 - 4 Athletes",img:"https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=800",desc:"Rack time on the main floor with bumper plates, benches and coaches on the floor.",features:["Olympic platforms","Coach on duty","Peak-hour slots"]},
+{id:"hiit",name:"HIIT Studio",icon:"fast",capacity:"4 - 12 Athletes",img:"https://images.pexels.com/photos/416778/pexels-photo-416778.jpeg?auto=compress&cs=tinysrgb&w=800",desc:"High-intensity interval sessions with sleds, kettlebells and timed rounds.",features:["Small group","Heart-rate focused","Beginner friendly"]},
+{id:"spin",name:"Spin Studio",icon:"music",capacity:"6 - 18 Riders",img:"https://images.pexels.com/photos/1954524/pexels-photo-1954524.jpeg?auto=compress&cs=tinysrgb&w=800",desc:"Indoor cycling with playlists, climbs and sprint blocks led by a spin coach.",features:["Bike reserved","Night rides","Towel included"]},
+{id:"pt",name:"Personal Training",icon:"group",capacity:"1 - 2 Athletes",img:"https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg?auto=compress&cs=tinysrgb&w=800",desc:"One-on-one or duo coaching for form, programming and accountability.",features:["Custom program","Progress tracking","Flexible slots"]}];
+var sampleItems = [{"name": "Whey Isolate 1kg", "price": 3499, "category": "Protein", "img": "https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Mass Gainer 3kg", "price": 4299, "category": "Protein", "img": "https://images.pexels.com/photos/4164761/pexels-photo-4164761.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Plant Protein 1kg", "price": 2999, "category": "Protein", "img": "https://images.pexels.com/photos/3735641/pexels-photo-3735641.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Creatine Monohydrate 300g", "price": 899, "category": "Pre-Workout", "img": "https://images.pexels.com/photos/6551133/pexels-photo-6551133.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Apex Pre-Workout", "price": 1499, "category": "Pre-Workout", "img": "https://images.pexels.com/photos/6456175/pexels-photo-6456175.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Caffeine Caps 60", "price": 499, "category": "Pre-Workout", "img": "https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Performance Tee", "price": 799, "category": "Apparel", "img": "https://images.pexels.com/photos/2294361/pexels-photo-2294361.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Training Shorts", "price": 899, "category": "Apparel", "img": "https://images.pexels.com/photos/4164766/pexels-photo-4164766.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Hoodie \u2014 Apex Black", "price": 1599, "category": "Apparel", "img": "https://images.pexels.com/photos/6311392/pexels-photo-6311392.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Shaker Bottle 700ml", "price": 349, "category": "Accessories", "img": "https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Lifting Straps", "price": 449, "category": "Accessories", "img": "https://images.pexels.com/photos/3838389/pexels-photo-3838389.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Gym Towel", "price": 299, "category": "Accessories", "img": "https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Electrolyte Drink", "price": 120, "category": "Drinks", "img": "https://images.pexels.com/photos/1346347/pexels-photo-1346347.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Protein Smoothie", "price": 220, "category": "Drinks", "img": "https://images.pexels.com/photos/1092730/pexels-photo-1092730.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "BCAA Recovery 250g", "price": 1299, "category": "Recovery", "img": "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Foam Roller", "price": 699, "category": "Recovery", "img": "https://images.pexels.com/photos/3822621/pexels-photo-3822621.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Resistance Bands Set", "price": 799, "category": "Equipment", "img": "https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg?auto=compress&cs=tinysrgb&w=800"}, {"name": "Jump Rope Pro", "price": 399, "category": "Equipment", "img": "https://images.pexels.com/photos/4720772/pexels-photo-4720772.jpeg?auto=compress&cs=tinysrgb&w=800"}];
+var state = {
+page:"home", category:"All", cart:[], customer:{name:"",mobile:"",service:""},
+drawerStep:"", payMethod:"UPI", lastOrder:null, reviewRating:0, reviewDone:false,
+items:sampleItems.map(function(it,i){return {_id:"sample-"+(i+1),name:it.name,price:it.price,category:it.category,img:it.img};}),
+reviews:[
+{_id:"sample-review-1",customerName:"Sample Member A",rating:5,comment:"Sample review: coaches fixed my squat form in week one and the floor never feels crowded at 6 AM."},
+{_id:"sample-review-2",customerName:"Sample Member B",rating:5,comment:"Sample review: HIIT studio sessions are brutal in the best way. Booking a slot takes under a minute."},
+{_id:"sample-review-3",customerName:"Sample Member C",rating:4,comment:"Sample review: whey and creatine at the front desk cost the same as online, and pickup is instant."},
+{_id:"sample-review-4",customerName:"Sample Member D",rating:5,comment:"Sample review: spin night rides plus the recovery lounge make evening training easy to stick to."}],
+orders:[
+{_id:"sample-order-1",customer:{name:"Sample Member A",mobile:"9876543210",service:"Gym Pickup"},items:[{name:"Whey Isolate 1kg",price:3499,qty:1}],subtotal:3499,tax:175,grand:3674,paymentMethod:"Cash",paymentStatus:"Unverified"},
+{_id:"sample-order-2",customer:{name:"Sample Member B",mobile:"9876543211",service:"Home Delivery"},items:[{name:"Creatine Monohydrate 300g",price:899,qty:2}],subtotal:1798,tax:90,grand:1888,paymentMethod:"UPI",paymentStatus:"Unverified"}],
+bookings:[
+{_id:"sample-booking-1",optionName:"HIIT Studio",name:"Sample Member",mobile:"9876543210",date:"2026-12-21",time:"07:00",guests:2,status:"Confirmed"}],
+bookingMobile:"", bookingError:"", adminOpen:false, adminMsg:"", adminError:"", editingId:null,
+orderSeq:100, bookingSeq:100, itemSeq:100
+};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function icon(name,size){return '<img class="icon" src="icons/'+esc(name)+'.svg" alt="" width="'+size+'" height="'+size+'" />';}
+function cartCount(){return state.cart.reduce(function(s,i){return s+i.qty;},0);}
+function cartTotal(){return state.cart.reduce(function(s,i){return s+i.price*i.qty;},0);}
+function bill(subtotal){var tax=Math.round(subtotal*0.05);return {subtotal:subtotal,tax:tax,grand:subtotal+tax};}
+function toast(msg){var r=document.getElementById("toastRoot");r.innerHTML='<div class="toast">'+esc(msg)+"</div>";setTimeout(function(){r.innerHTML="";},1600);}
+function stars(rating,small){var out='<div class="star-row'+(small?" small":"")+'">';for(var n=1;n<=5;n++){out+='<span class="star'+(n<=rating?" on":"")+'">★</span>';}return out+"</div>";}
+function renderNav(){
+var links=[["home","Home"],["menu","Shop"],["reservation","Classes"],["about","About Us"],["admin","Admin"]];
+var html=links.map(function(l){return '<button class="'+(state.page===l[0]?"active":"")+'" data-action="go" data-page="'+l[0]+'">'+l[1]+"</button>";}).join("");
+var count=cartCount();
+html+='<button data-action="open-cart">Cart'+(count>0?'<span class="badge">'+count+"</span>":"")+"</button>";
+document.getElementById("navLinks").innerHTML=html;
+var bar=document.getElementById("cartBarRoot");
+if(count>0&&!state.drawerStep){
+bar.innerHTML='<div class="cart-bar" data-action="open-cart"><div class="cbar-left"><span class="cbar-count">'+count+" item"+(count>1?"s":"")+' added</span><span class="cbar-total">₹'+cartTotal()+'</span></div><button class="cbar-btn" data-action="open-cart">View Cart</button></div>';
+}else{bar.innerHTML="";}
+}
+function featureCard(f){return '<div class="feature-card">'+icon(f.icon,40)+"<h3>"+esc(f.title)+"</h3><p>"+esc(f.desc)+"</p></div>";}
+function reviewsHtml(){
+var avg=state.reviews.length?(state.reviews.reduce(function(s,r){return s+r.rating;},0)/state.reviews.length).toFixed(1):0;
+var html='<div class="featured"><h2>What Members Say</h2>';
+if(state.reviews.length){
+html+='<div class="rating-summary"><div class="rating-big">'+avg+"</div><div>"+stars(Math.round(avg),true)+'<div class="section-sub" style="margin:0">Based on '+state.reviews.length+" sample reviews</div></div></div>";
+}
+html+='<div class="review-grid">'+state.reviews.slice(0,6).map(function(r){
+return '<div class="review-card">'+stars(r.rating,true)+'<p class="review-text">'+esc(r.comment||"No comment left.")+'</p><div class="review-by">— '+esc(r.customerName)+"</div></div>";
+}).join("")+"</div></div>";
+return html;
+}
+function homeHtml(){
+return '<section class="page"><div class="hero"><div class="hero-content">'
++'<div class="hero-tagline">Strength • Conditioning • Recovery</div><h1>Apex Gym</h1>'
++"<p>Surat’s performance gym — racks, classes, coaches and a shop so you can train, fuel and recover in one place.</p>"
++'<div class="hero-buttons"><button class="btn" data-action="go" data-page="menu">Shop Now</button>'
++'<button class="btn secondary" data-action="go" data-page="reservation">Book a Class</button></div></div>'
++'<div class="hero-visual"><img src="https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Gym floor" />'
++'<div class="hero-badge">Open 5 AM • PT • Group Classes</div></div></div>'
++'<div class="featured"><h2>Why Apex?</h2><div class="feature-grid">'
++featureCard({icon:"fast",title:"Coach on Floor",desc:"Form checks and programming help whenever the floor is open."})
++featureCard({icon:"menu",title:"Fuel Shop",desc:"Protein, pre-workout, apparel and recovery gear at the front desk."})
++featureCard({icon:"music",title:"Live Classes",desc:"HIIT, spin and mobility sessions on a weekly timetable."})
++featureCard({icon:"outdoor",title:"Open Deck",desc:"Sleds, ropes and outdoor work without leaving the gym."})
++"</div></div>"+reviewsHtml()+"</section>";
+}
+function shopHtml(){
+var cats=["All"].concat(CATEGORIES);
+var items=state.category==="All"?state.items:state.items.filter(function(i){return i.category===state.category;});
+var html='<section class="page"><h2 class="page-title">Gym Shop</h2>'
++'<p class="subtitle">Supplements, apparel and training gear — pickup at the gym or delivered home. Sample catalogue, prices in ₹.</p>'
++'<div class="filter-bar">'+cats.map(function(c){return '<button class="filter-btn'+(state.category===c?" active":"")+'" data-action="filter" data-cat="'+esc(c)+'">'+esc(c)+"</button>";}).join("")+"</div>";
+if(!items.length){html+='<p class="subtitle">No items in this category yet.</p>';}
+html+='<div class="menu-grid">'+items.map(function(i){
+return '<div class="menu-card"><img src="'+esc(i.img)+'" alt="'+esc(i.name)+'" /><h3>'+esc(i.name)+'</h3><div class="cat">'+esc(i.category)+'</div><div class="price">₹'+i.price+'</div><button class="add-btn" data-action="add" data-id="'+esc(i._id)+'">Add to Cart</button></div>';
+}).join("")+"</div></section>";
+return html;
+}
+function classesHtml(){
+var mine=state.bookingMobile?state.bookings.filter(function(b){return b.mobile===state.bookingMobile;}):[];
+var html='<section class="page"><h2 class="page-title">Book a Class</h2>'
++'<p class="subtitle">Pick a studio or floor slot, then lock it in with your name and mobile. Demo bookings stay in this session.</p>'
++'<div class="res-grid">'+reservationOptions.map(function(o){
+return '<button class="res-card" data-action="open-booking" data-id="'+o.id+'">'+icon(o.icon,36)+"<h4>"+esc(o.name)+'</h4><div class="r-cap">'+esc(o.capacity)+"</div></button>";
+}).join("")+"</div>"
++'<h3 style="margin-bottom:4px">Active Offers</h3><p class="section-sub">Deals on buddy memberships, class packs and studio buyouts.</p>'
++'<div class="offer-grid">'+offersData.map(function(o){
+return '<div class="offer-card"><span class="offer-badge">Active</span>'+icon(o.icon,32)+"<h4>"+esc(o.title)+"</h4><p>"+esc(o.desc)+'</p><span class="offer-tag">'+esc(o.tag)+"</span></div>";
+}).join("")+"</div>"
++'<h3 style="margin-bottom:4px">My Bookings</h3><p class="section-sub">Enter the mobile number you booked with to see your classes. Try the sample booking on 9876543210.</p>'
++'<div class="mobile-lookup"><input id="lookupMobile" value="'+esc(state.bookingMobile)+'" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" />'
++'<button class="btn" data-action="lookup">Show My Bookings</button></div>';
+if(state.bookingError){html+='<p class="err">'+esc(state.bookingError)+"</p>";}
+if(state.bookingMobile&&!mine.length&&!state.bookingError){html+='<p class="subtitle">No bookings found for this number in the demo session.</p>';}
+if(mine.length){
+html+='<div class="my-res-list">'+mine.map(function(b){
+var cancelled=b.status==="Cancelled";
+return '<div class="my-res-item"><div><strong>'+esc(b.optionName)+"</strong> · "+esc(b.date)+" · "+esc(b.time)+" · "+b.guests+" athletes"
++'<div style="font-size:.8rem;color:#8b93a0">'+esc(b.name)+" ("+esc(b.mobile)+")</div></div>"
++'<div style="display:flex;align-items:center;gap:10px"><span class="res-status"'+(cancelled?' style="background:#3a1d1d;color:#ff8a80"':"")+">"+esc(b.status)+"</span>"
++(cancelled?"":'<button class="cancel-btn" data-action="cancel-booking" data-id="'+esc(b._id)+'">Cancel</button>')
++'<button class="cancel-btn" data-action="delete-booking" data-id="'+esc(b._id)+'">Delete</button></div></div>';
+}).join("")+"</div>";
+}
+return html+"</section>";
+}
+function aboutHtml(){
+var facts=[["24/7","Peak Hours"],["7","Days a Week"],["40+","Stations"],["3","Studios"]];
+return '<section class="page"><h2 class="page-title">About Apex Gym</h2><p class="subtitle">'+esc(gymInfo.ambience)+"</p>"
++'<div class="about-split"><div class="about-story"><h3>Our Story</h3>'
++"<p>Apex Gym started as a strength room and grew into a full training hub — Olympic platforms, a HIIT studio, spin bikes and a recovery lounge under one roof.</p>"
++"<p>Mornings are for heavy lifts and quiet focus. Evenings fill with group classes, PT sessions and members stacking work on the open deck. Whether you want a first pull-up, a competition cycle, or just a solid hour after office, there is a slot for it.</p>"
++'<div class="fact-row">'+facts.map(function(f){return '<div class="fact"><div class="fact-value">'+f[0]+'</div><div class="fact-label">'+f[1]+"</div></div>";}).join("")+"</div></div>"
++'<div class="about-visual"><img src="https://images.pexels.com/photos/1229356/pexels-photo-1229356.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Inside the gym" /><div class="hero-badge">Strength floor • Class studios</div></div></div>'
++'<h3 class="about-heading">What We Offer</h3><div class="feature-grid">'+gymFeatures.map(featureCard).join("")+"</div>"
++'<div class="about-columns"><div><h3 class="about-heading">Opening Hours</h3><table class="hours-table">'
++hoursData.map(function(h){return "<tr><td>"+esc(h[0])+"</td><td>"+esc(h[1])+"</td></tr>";}).join("")
++'</table></div><div><h3 class="about-heading">Contact &amp; Location</h3><div class="contact-box">'
++"<p><strong>Address:</strong> "+esc(gymInfo.address)+"</p>"
++'<p><strong>Phone:</strong> <a href="tel:'+gymInfo.phone.replace(/\s/g,"")+'">'+esc(gymInfo.phone)+"</a></p>"
++'<p><strong>Email:</strong> <a href="mailto:'+esc(gymInfo.email)+'">'+esc(gymInfo.email)+"</a></p>"
++"<p><strong>Timing:</strong> "+esc(gymInfo.timing)+"</p></div></div></div></section>";
+}
+function adminHtml(){
+if(!state.adminOpen){
+return '<section class="page"><h2 class="page-title">Admin Login</h2><p class="subtitle">Staff only. Members do not need this page.</p>'
++'<div class="details-box" style="max-width:520px"><div class="field"><label>Password</label>'
++'<input type="password" placeholder="Enter admin password" disabled /></div>'
++'<div class="admin-note">Demo only: there is no default admin password. In the real app, admin stays disabled until ADMIN_PASSWORD is set on the server, and this static page cannot check credentials.</div>'
++'<button class="btn" style="width:100%" data-action="open-admin">Open Sample Admin (Demo)</button></div></section>';
+}
+var editing=state.editingId?state.items.find(function(i){return i._id===state.editingId;}):null;
+var html='<section class="page"><div class="admin-head"><div><h2 class="page-title">Admin Panel</h2>'
++'<p class="subtitle">Sample data only. Add, edit and delete shop items. View orders and member reviews.</p></div>'
++'<button class="mini-btn" data-action="close-admin">Logout</button></div>';
+if(state.adminMsg){html+='<p class="ok-msg">'+esc(state.adminMsg)+"</p>";}
+if(state.adminError){html+='<p class="err">'+esc(state.adminError)+"</p>";}
+html+='<div class="details-box" style="margin:16px 0 30px"><h4>'+(editing?"Edit Shop Item":"Add Shop Item")+'</h4><div class="details-row">'
++'<div class="field"><label>Name *</label><input id="adminName" value="'+esc(editing?editing.name:"")+'" placeholder="e.g. Whey Isolate 1kg" /></div>'
++'<div class="field"><label>Price (₹) *</label><input id="adminPrice" type="number" min="1" value="'+(editing?editing.price:"")+'" placeholder="2499" /></div>'
++'<div class="field"><label>Category *</label><select id="adminCategory">'
++CATEGORIES.map(function(c){return '<option'+(editing&&editing.category===c?" selected":"")+">"+esc(c)+"</option>";}).join("")
++'</select></div><div class="field"><label>Image URL</label><input id="adminImg" value="'+esc(editing?editing.img:"")+'" placeholder="https://…" /></div></div>'
++'<div style="margin-top:16px;display:flex;gap:10px"><button class="btn" data-action="save-item">'+(editing?"Update Item":"Add Item")+"</button>"
++(editing?'<button class="btn secondary" data-action="cancel-edit">Cancel Edit</button>':"")+"</div></div>";
+html+='<h3 class="about-heading">Shop Items ('+state.items.length+')</h3><div class="table-wrap"><table class="admin-table"><tr><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr>'
++state.items.map(function(i){return "<tr><td>"+esc(i.name)+"</td><td>"+esc(i.category)+"</td><td>₹"+i.price+'</td><td><button class="mini-btn" data-action="edit-item" data-id="'+esc(i._id)+'">Edit</button><button class="mini-btn danger" data-action="delete-item" data-id="'+esc(i._id)+'">Delete</button></td></tr>';}).join("")
++"</table></div>";
+html+='<h3 class="about-heading">Orders ('+state.orders.length+')</h3><div class="table-wrap"><table class="admin-table"><tr><th>Order</th><th>Customer</th><th>Fulfilment</th><th>Total</th><th>Payment</th><th>Actions</th></tr>'
++state.orders.map(function(o){return "<tr><td>"+esc(o._id)+"</td><td>"+esc(o.customer.name)+" ("+esc(o.customer.mobile)+")</td><td>"+esc(o.customer.service)+"</td><td>₹"+o.grand+"</td><td>"+esc(o.paymentMethod)+" · "+esc(o.paymentStatus)+'</td><td><button class="mini-btn danger" data-action="delete-order" data-id="'+esc(o._id)+'">Delete</button></td></tr>';}).join("")
++"</table></div>";
+html+='<h3 class="about-heading">Reviews ('+state.reviews.length+')</h3><div class="table-wrap"><table class="admin-table"><tr><th>Member</th><th>Rating</th><th>Comment</th></tr>'
++state.reviews.map(function(r){return "<tr><td>"+esc(r.customerName)+"</td><td>"+r.rating+" ★</td><td>"+esc(r.comment)+"</td></tr>";}).join("")
++"</table></div></section>";
+return html;
+}
+function render(){
+renderNav();
+var app=document.getElementById("app");
+if(state.page==="menu"){app.innerHTML=shopHtml();}
+else if(state.page==="reservation"){app.innerHTML=classesHtml();}
+else if(state.page==="about"){app.innerHTML=aboutHtml();}
+else if(state.page==="admin"){app.innerHTML=adminHtml();}
+else{app.innerHTML=homeHtml();}
+}
+function drawerShell(title,body,showDots,stepIdx){
+var dots="";
+if(showDots){dots='<div class="step-dots">'+[0,1,2].map(function(i){return '<span class="'+(i<=stepIdx?"on":"")+'"></span>';}).join("")+"</div>";}
+return '<div class="drawer-overlay" data-action="close-overlay"><div class="drawer-sheet"><div class="drawer-handle"></div>'
++'<div class="drawer-head"><h3>'+esc(title)+'</h3><button class="drawer-close" data-action="close-drawer">✕</button></div>'
++dots+'<div class="drawer-body">'+body+"</div></div></div>";
+}
+function cartStepHtml(){
+if(!state.cart.length){
+return '<div class="drawer-empty"><p>Your cart is empty. Add items from the shop to get started.</p><button class="btn" style="margin-top:14px" data-action="browse-shop">Browse Shop</button></div>';
+}
+return state.cart.map(function(i){
+return '<div class="cart-item"><img src="'+esc(i.img)+'" alt="'+esc(i.name)+'" /><div class="cart-info"><h4>'+esc(i.name)+"</h4><div>₹"+i.price+" × "+i.qty+" = ₹"+(i.price*i.qty)+'</div><div class="qty-row">'
++'<button data-action="dec" data-id="'+esc(i._id)+'">-</button><span>'+i.qty+'</span><button data-action="inc" data-id="'+esc(i._id)+'">+</button>'
++'<button class="remove" data-action="remove" data-id="'+esc(i._id)+'">Remove</button></div></div></div>';
+}).join("")
++'<div class="cart-total">Total: ₹'+cartTotal()+'</div>'
++'<div class="drawer-footer" style="position:static;border:none;padding:0"><button class="btn" data-action="to-service">Proceed to Checkout</button></div>';
+}
+function serviceStepHtml(error){
+var services=[{id:"Gym Pickup",icon:"dine-in",desc:"Collect from the Apex front desk."},{id:"Home Delivery",icon:"parcel",desc:"Get supplements and gear delivered."}];
+return '<p class="subtitle">How do you want your order?</p><div class="service-grid">'
++services.map(function(s){return '<button class="service-card'+(state.customer.service===s.id?" sel":"")+'" data-action="pick-service" data-service="'+s.id+'">'+icon(s.icon,44)+"<h3>"+s.id+"</h3><p>"+s.desc+"</p></button>";}).join("")
++'</div><div class="details-box"><h4>Customer Details</h4><div class="details-row">'
++'<div class="field"><label>Full Name *</label><input id="custName" value="'+esc(state.customer.name)+'" placeholder="Enter your name" /></div>'
++'<div class="field"><label>Mobile Number *</label><input id="custMobile" value="'+esc(state.customer.mobile)+'" placeholder="10-digit mobile number" type="tel" inputmode="numeric" maxlength="10" /></div>'
++"</div>"+(error?'<p class="err">'+esc(error)+"</p>":"")+"</div>"
++'<div class="drawer-footer" style="position:static;border:none;padding:20px 0 0"><button class="btn secondary" data-action="to-cart">Back</button><button class="btn" data-action="to-payment">Continue to Payment</button></div>';
+}
+function paymentStepHtml(){
+var b=bill(cartTotal());
+var methods=[{id:"UPI",icon:"upi",name:"UPI",sub:"GPay / PhonePe / Paytm"},{id:"Card",icon:"card",name:"Card",sub:"Swipe at the desk"},{id:"Cash",icon:"cash",name:"Cash",sub:"Pay at the desk"}];
+var note="";
+if(state.payMethod==="UPI"){
+note='<div class="cash-box"><p>UPI is not configured for this demo and no UPI ID is shown. Choose Card or Cash and pay at the desk. Payment status stays Unverified until staff confirm it.</p></div>';
+}else{
+note='<div class="cash-box">'+icon(state.payMethod==="Card"?"card":"cash",40)+"<p>"+(state.payMethod==="Card"
+?"Pay by card at the front desk (Gym Pickup) or to the delivery staff (Home Delivery). No card details are collected here."
+:"Pay in cash at the front desk (Gym Pickup) or to the delivery staff (Home Delivery).")+"</p></div>";
+}
+return '<div class="payment-box" style="box-shadow:none;padding:0"><div class="amt">Total: ₹'+b.grand+"</div>"
++'<div class="service-info" style="margin-bottom:6px">Subtotal: ₹'+b.subtotal+" &nbsp;•&nbsp; GST (5%): ₹"+b.tax+"</div>"
++'<div class="service-info">Fulfilment: '+esc(state.customer.service||"-")+"<br />Customer: "+esc(state.customer.name||"-")+" ("+esc(state.customer.mobile||"-")+")</div>"
++'<div class="pay-methods">'+methods.map(function(m){
+return '<button class="pay-method-card'+(state.payMethod===m.id?" sel":"")+'" data-action="pick-pay" data-method="'+m.id+'">'+icon(m.icon,30)+'<div class="pm-name">'+m.name+'</div><div class="pm-sub">'+m.sub+"</div></button>";
+}).join("")+"</div>"+note+"</div>"
++'<div class="drawer-footer" style="position:static;border:none;padding:20px 0 0"><button class="btn secondary" data-action="to-service">Back</button><button class="btn" data-action="place-order">Place Order</button></div>';
+}
+function thankYouHtml(){
+var o=state.lastOrder;
+if(!o){return '<p class="drawer-empty">No order to show.</p>';}
+var isDelivery=o.customer.service==="Home Delivery";
+var html='<div class="thanks" style="box-shadow:none;margin:0;padding:10px 0 0">'+icon("success",56)
++"<h1>Order Placed</h1><p>Demo order saved in this session only. Payment status: "+esc(o.paymentStatus)+".</p></div>"
++'<div class="bill-box"><div class="bill-shop">Apex Gym - '+esc(gymInfo.phone)+'</div><div class="bill-shopinfo"><div>'+esc(gymInfo.address)+"</div></div>"
++'<hr class="bill-hr" /><div class="bill-ordertype">'+(isDelivery?"Home Delivery (Online)":"Gym Pickup (Online)")+'</div><hr class="bill-hr" />'
++'<div class="bill-head"><strong>'+esc(o.customer.name)+"</strong><span>"+esc(o.customer.mobile)+"</span></div>"
++'<div class="bill-times">'+(isDelivery?"Dispatch from the gym shop":"Pickup at front desk")+"</div>"
++'<div class="bill-items">'+o.items.map(function(i){return '<div class="bill-row"><span class="item-name">'+esc(i.name)+" × "+i.qty+"</span><span>₹"+(i.price*i.qty)+"</span></div>";}).join("")+"</div>"
++'<div class="bill-sum-row"><span>Subtotal</span><span>₹'+o.subtotal+'</span></div><div class="bill-sum-row"><span>GST (5%)</span><span>₹'+o.tax+'</span></div>'
++'<div class="bill-total-row"><span>Total</span><span>₹'+o.grand+"</span></div>"
++'<div class="bill-pay-row"><span>'+esc(o.paymentMethod)+"</span><span>"+(o.paymentMethod==="UPI"?"Payment to verify":"Pay at desk")+"</span></div>"
++'<div class="bill-meta">Order ID: '+esc(o._id)+'</div><div class="bill-footer">Train hard. See you on the floor.<br />Apex Gym</div></div>';
+if(state.reviewDone){
+html+='<p class="ok-msg" style="text-align:center">Thanks for the review. It now shows under What Members Say on Home.</p>';
+}else{
+html+='<h3 style="text-align:center;margin-top:20px">Rate Apex Gym</h3><div class="star-row">'
++[1,2,3,4,5].map(function(n){return '<span class="star'+(n<=state.reviewRating?" on":"")+'" data-action="rate" data-rating="'+n+'">★</span>';}).join("")
++'</div><textarea class="review-textarea" id="reviewText" placeholder="How was your experience?"></textarea>'
++'<p class="err" id="reviewError"></p><button class="btn" style="width:100%;margin-top:12px" data-action="submit-review">Submit Review</button>';
+}
+html+='<button class="btn secondary" style="width:100%;margin-top:12px" data-action="finish-order">Done</button>';
+return html;
+}
+function renderDrawer(error){
+var root=document.getElementById("overlayRoot");
+if(!state.drawerStep){root.innerHTML="";renderNav();return;}
+var titles={cart:"Your Cart",service:"Pickup or Delivery",payment:"Payment",thankyou:"Order Placed"};
+var order=["cart","service","payment","thankyou"];
+var body="";
+if(state.drawerStep==="cart"){body=cartStepHtml();}
+else if(state.drawerStep==="service"){body=serviceStepHtml(error||"");}
+else if(state.drawerStep==="payment"){body=paymentStepHtml();}
+else{body=thankYouHtml();}
+var title=titles[state.drawerStep]+(state.drawerStep==="cart"&&cartCount()>0?" ("+cartCount()+")":"");
+root.innerHTML=drawerShell(title,body,state.drawerStep!=="thankyou",order.indexOf(state.drawerStep));
+renderNav();
+}
+function bookingModalHtml(option,error,done){
+var body="";
+if(done){
+body='<div class="thanks" style="box-shadow:none;margin:0;padding:10px 0 0">'+icon("success",56)
++"<h1>You're booked!</h1><p>Your class slot is locked in for this demo session.</p>"
++'<p>Booking ID: <span class="order-tag">'+esc(done._id)+"</span></p><p>"+esc(option.name)+" · "+esc(done.date)+" · "+esc(done.time)+" · "+done.guests+' athletes</p>'
++'<button class="btn" style="margin-top:18px" data-action="close-booking">Done</button></div>';
+}else{
+var today=new Date().toISOString().slice(0,10);
+body='<img class="res-modal-img" src="'+esc(option.img)+'" alt="'+esc(option.name)+'" /><p>'+esc(option.desc)+"</p>"
++'<p style="margin:10px 0;font-weight:700">Capacity: '+esc(option.capacity)+'</p><ul class="res-detail-list">'
++option.features.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul>"
++'<div class="details-box" style="box-shadow:none;padding:0;background:transparent"><h4>About Apex Gym</h4>'
++'<p style="color:#9aa3b2;margin:6px 0">'+esc(gymInfo.ambience)+"</p><p><strong>Address:</strong> "+esc(gymInfo.address)+"</p>"
++"<p><strong>Timing:</strong> "+esc(gymInfo.timing)+"</p><p><strong>Phone:</strong> "+esc(gymInfo.phone)+"</p></div>"
++'<h4 style="margin-top:22px;margin-bottom:10px">Book This Slot</h4><div class="details-row">'
++'<div class="field"><label>Full Name *</label><input id="bookName" placeholder="Enter your name" /></div>'
++'<div class="field"><label>Mobile Number *</label><input id="bookMobile" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" /></div>'
++'<div class="field"><label>Date *</label><input id="bookDate" type="date" min="'+today+'" /></div>'
++'<div class="field"><label>Time *</label><input id="bookTime" type="time" /></div>'
++'<div class="field"><label>Athletes *</label><input id="bookGuests" type="number" min="1" max="20" value="1" /></div></div>'
++'<div class="offer-banner" id="bulkOffer" style="display:none">You qualify for the Group Class Pack — book 8+ seats and mention the free recovery shake at the desk.</div>'
++(error?'<p class="err">'+esc(error)+"</p>":"")
++'<div class="drawer-footer" style="position:static;border:none;padding:20px 0 0"><button class="btn secondary" data-action="close-booking">Cancel</button><button class="btn" data-action="confirm-booking" data-id="'+option.id+'">Reserve Now</button></div>';
+}
+return '<div class="drawer-overlay" data-action="close-overlay"><div class="drawer-sheet"><div class="drawer-handle"></div>'
++'<div class="drawer-head"><h3>'+(done?"Class Confirmed":esc(option.name))+'</h3><button class="drawer-close" data-action="close-booking">✕</button></div>'
++'<div class="res-modal-body">'+body+"</div></div></div>";
+}
+var openOption=null;
+function val(id){var el=document.getElementById(id);return el?el.value.trim():"";}
+document.addEventListener("click",function(ev){
+var t=ev.target.closest("[data-action]");
+if(!t){return;}
+var action=t.getAttribute("data-action");
+if(action==="close-overlay"&&ev.target!==t){return;}
+if(action==="go"){state.page=t.getAttribute("data-page");state.drawerStep="";document.getElementById("overlayRoot").innerHTML="";window.scrollTo(0,0);render();}
+else if(action==="filter"){state.category=t.getAttribute("data-cat");render();}
+else if(action==="add"){
+var item=state.items.find(function(i){return i._id===t.getAttribute("data-id");});
+if(item){var found=state.cart.find(function(i){return i._id===item._id;});
+if(found){found.qty=Math.min(20,found.qty+1);}else{state.cart.push({_id:item._id,name:item.name,price:item.price,img:item.img,qty:1});}
+toast(item.name+" added to cart");renderNav();}
+}
+else if(action==="open-cart"){state.drawerStep="cart";renderDrawer();}
+else if(action==="close-drawer"||action==="close-overlay"){state.drawerStep="";openOption=null;document.getElementById("overlayRoot").innerHTML="";renderNav();}
+else if(action==="browse-shop"){state.drawerStep="";state.page="menu";document.getElementById("overlayRoot").innerHTML="";render();}
+else if(action==="inc"||action==="dec"||action==="remove"){
+var id=t.getAttribute("data-id");
+if(action==="remove"){state.cart=state.cart.filter(function(i){return i._id!==id;});}
+else{state.cart.forEach(function(i){if(i._id===id){i.qty=action==="inc"?Math.min(20,i.qty+1):Math.max(1,i.qty-1);}});}
+renderDrawer();
+}
+else if(action==="to-cart"){state.drawerStep="cart";renderDrawer();}
+else if(action==="to-service"){state.drawerStep="service";renderDrawer();}
+else if(action==="pick-service"){state.customer.name=val("custName");state.customer.mobile=val("custMobile").replace(/\D/g,"").slice(0,10);state.customer.service=t.getAttribute("data-service");renderDrawer();}
+else if(action==="to-payment"){
+state.customer.name=val("custName");state.customer.mobile=val("custMobile").replace(/\D/g,"").slice(0,10);
+if(!state.customer.service){renderDrawer("Please select Gym Pickup or Home Delivery");}
+else if(!state.customer.name){renderDrawer("Enter your name");}
+else if(!/^\d{10}$/.test(state.customer.mobile)){renderDrawer("Enter valid 10-digit mobile number");}
+else{state.drawerStep="payment";renderDrawer();}
+}
+else if(action==="pick-pay"){state.payMethod=t.getAttribute("data-method");renderDrawer();}
+else if(action==="place-order"){
+var b=bill(cartTotal());
+state.orderSeq+=1;
+var order={_id:"demo-order-"+state.orderSeq,customer:{name:state.customer.name,mobile:state.customer.mobile,service:state.customer.service},
+items:state.cart.map(function(i){return {name:i.name,price:i.price,qty:i.qty};}),
+subtotal:b.subtotal,tax:b.tax,grand:b.grand,paymentMethod:state.payMethod,paymentStatus:"Unverified"};
+state.orders.unshift(order);state.lastOrder=order;state.cart=[];state.reviewRating=0;state.reviewDone=false;
+state.drawerStep="thankyou";renderDrawer();
+}
+else if(action==="rate"){state.reviewRating=Number(t.getAttribute("data-rating"));var keep=val("reviewText");renderDrawer();var box=document.getElementById("reviewText");if(box){box.value=keep;}}
+else if(action==="submit-review"){
+if(!state.reviewRating){document.getElementById("reviewError").textContent="Pick a star rating first";return;}
+state.reviews.unshift({_id:"demo-review-"+Date.now(),customerName:state.lastOrder?state.lastOrder.customer.name:"Demo Member",rating:state.reviewRating,comment:val("reviewText")||"No comment left."});
+state.reviewDone=true;renderDrawer();render();
+}
+else if(action==="finish-order"){state.drawerStep="";state.customer={name:"",mobile:"",service:""};document.getElementById("overlayRoot").innerHTML="";render();}
+else if(action==="open-booking"){openOption=reservationOptions.find(function(o){return o.id===t.getAttribute("data-id");});document.getElementById("overlayRoot").innerHTML=bookingModalHtml(openOption,"",null);}
+else if(action==="close-booking"){openOption=null;document.getElementById("overlayRoot").innerHTML="";}
+else if(action==="confirm-booking"){
+var name=val("bookName"),mobile=val("bookMobile").replace(/\D/g,"").slice(0,10),date=val("bookDate"),time=val("bookTime"),guests=Number(val("bookGuests"));
+var err="";
+if(!name){err="Enter your name";}
+else if(!/^\d{10}$/.test(mobile)){err="Enter a valid 10-digit mobile number";}
+else if(!date){err="Select a class date";}
+else if(!time){err="Select a class time";}
+else if(!guests||guests<1||guests>20){err="Enter number of athletes (1 to 20)";}
+if(err){document.getElementById("overlayRoot").innerHTML=bookingModalHtml(openOption,err,null);
+var set=function(id,v){var el=document.getElementById(id);if(el){el.value=v;}};
+set("bookName",name);set("bookMobile",mobile);set("bookDate",date);set("bookTime",time);set("bookGuests",guests||1);return;}
+state.bookingSeq+=1;
+var booking={_id:"demo-booking-"+state.bookingSeq,optionName:openOption.name,name:name,mobile:mobile,date:date,time:time,guests:guests,status:"Confirmed"};
+state.bookings.unshift(booking);state.bookingMobile=mobile;state.bookingError="";
+document.getElementById("overlayRoot").innerHTML=bookingModalHtml(openOption,"",booking);render();
+}
+else if(action==="lookup"){
+var num=val("lookupMobile").replace(/\D/g,"").slice(0,10);
+if(!/^\d{10}$/.test(num)){state.bookingError="Enter your 10-digit mobile number";state.bookingMobile="";}
+else{state.bookingError="";state.bookingMobile=num;}
+render();
+}
+else if(action==="cancel-booking"){state.bookings.forEach(function(b){if(b._id===t.getAttribute("data-id")){b.status="Cancelled";}});render();}
+else if(action==="delete-booking"){state.bookings=state.bookings.filter(function(b){return b._id!==t.getAttribute("data-id");});render();}
+else if(action==="open-admin"){state.adminOpen=true;state.adminMsg="";state.adminError="";render();}
+else if(action==="close-admin"){state.adminOpen=false;state.editingId=null;render();}
+else if(action==="edit-item"){state.editingId=t.getAttribute("data-id");state.adminMsg="";state.adminError="";render();window.scrollTo(0,0);}
+else if(action==="cancel-edit"){state.editingId=null;render();}
+else if(action==="delete-item"){var delId=t.getAttribute("data-id");state.items=state.items.filter(function(i){return i._id!==delId;});state.cart=state.cart.filter(function(i){return i._id!==delId;});state.adminMsg="Item deleted";state.adminError="";render();}
+else if(action==="delete-order"){state.orders=state.orders.filter(function(o){return o._id!==t.getAttribute("data-id");});state.adminMsg="Order deleted";render();}
+else if(action==="save-item"){
+var iname=val("adminName"),iprice=Number(val("adminPrice")),icat=val("adminCategory"),iimg=val("adminImg");
+if(!iname){state.adminError="Enter an item name";state.adminMsg="";render();return;}
+if(!(iprice>0)){state.adminError="Enter a price greater than 0";state.adminMsg="";render();return;}
+if(state.editingId){
+state.items.forEach(function(i){if(i._id===state.editingId){i.name=iname;i.price=iprice;i.category=icat;i.img=iimg||i.img;}});
+state.adminMsg="Item updated";state.editingId=null;
+}else{
+state.itemSeq+=1;
+state.items.unshift({_id:"demo-item-"+state.itemSeq,name:iname,price:iprice,category:icat,img:iimg||"https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=800"});
+state.adminMsg="Item added";
+}
+state.adminError="";render();
+}
+});
+document.addEventListener("input",function(ev){
+if(ev.target.id==="bookGuests"){var banner=document.getElementById("bulkOffer");if(banner){banner.style.display=Number(ev.target.value)>=8?"block":"none";}}
+if(ev.target.id==="lookupMobile"||ev.target.id==="custMobile"||ev.target.id==="bookMobile"){ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,10);}
+});
+render();
+})();
+</script>
+</body>
+</html>
